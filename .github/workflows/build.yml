@@ -47,11 +47,23 @@ jobs:
         working-directory: blackbox
         run: |
           chmod +x gradlew
-          ./gradlew :sessionhub:assembleDebug --no-daemon --stacktrace
+          set -o pipefail
+          ./gradlew :sessionhub:assembleDebug --no-daemon 2>&1 | tee ../build.log
+
+      - name: Show the real error
+        if: failure()
+        run: |
+          { grep -E "^e: |error:" build.log | head -15; grep -A12 "What went wrong" build.log | head -30; } > why.txt || true
+          cat why.txt
+          cat why.txt >> "$GITHUB_STEP_SUMMARY"
+          MSG=$(sed 's/%/%25/g' why.txt | awk '{printf "%s%%0A", $0}')
+          echo "::error title=Gradle failure::$MSG"
 
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: SessionHub-debug-apk
           path: |
             blackbox/sessionhub/build/outputs/apk/debug/*.apk
             engine-commit.txt
+            build.log
