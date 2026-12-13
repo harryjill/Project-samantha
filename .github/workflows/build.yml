@@ -1,0 +1,57 @@
+name: Build SessionHub debug APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+env:
+  BLACKBOX_REPO: https://github.com/ALEX5402/NewBlackbox.git
+  # Empty = latest main. After the first run, copy the commit printed in the
+  # "Fetch engine" step (or engine-commit.txt in the artifact) and paste it here to pin.
+  BLACKBOX_REF: ""
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Fetch engine
+        run: |
+          git clone "$BLACKBOX_REPO" blackbox
+          if [ -n "$BLACKBOX_REF" ]; then git -C blackbox checkout "$BLACKBOX_REF"; fi
+          echo "Engine commit: $(git -C blackbox rev-parse HEAD)" | tee engine-commit.txt
+          echo "--- where the engine classes live (for import fixes) ---"
+          grep -rl "class BlackBoxCore" blackbox/Bcore/src || true
+          grep -rl "class ClientConfiguration" blackbox/Bcore/src || true
+
+      - name: Add SessionHub module
+        run: |
+          cp -r sessionhub blackbox/sessionhub
+          printf "\ninclude ':sessionhub'\n" >> blackbox/settings.gradle
+
+      - name: Install SDK parts
+        run: |
+          SDKM="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-35" "ndk;29.0.13846066"
+
+      - name: Build debug APK
+        working-directory: blackbox
+        run: |
+          chmod +x gradlew
+          ./gradlew :sessionhub:assembleDebug --no-daemon --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SessionHub-debug-apk
+          path: |
+            blackbox/sessionhub/build/outputs/apk/debug/*.apk
+            engine-commit.txt
