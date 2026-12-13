@@ -5,6 +5,7 @@ Runs parallel clones of one installed app. Phase 1: pick an app, make two clones
 ## How it builds
 `.github/workflows/build.yml` clones the open-source engine, drops the `sessionhub` module into it,
 and builds `:sessionhub:assembleDebug` with the engine's own Gradle wrapper (JDK 17, NDK 29.0.13846066).
+The engine asks for Java 21, so CI lowers its Java level to 17 before building (step "Lower engine Java level to 17"). If the engine turns out to need Java 21-only code, this will change back to JDK 21.
 No Gradle wrapper is stored here on purpose.
 
 ## Engine and license
