@@ -2,15 +2,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Your rule: no INTERNET. This strips it if the engine declares it.
-         NOTE: clones share this app's permissions, so an online game cannot connect.
-         To allow network: delete the next line and add
-         <uses-permission android:name="android.permission.INTERNET" /> -->
-    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <!-- Needed so games in the clones can reach the network (clones share this app's permissions).
+         To block the network again, replace the line below with:
+         <uses-permission android:name="android.permission.INTERNET" tools:node="remove" /> -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:name=".SessionHubApp"
         android:label="SessionHub"
+        android:resizeableActivity="true"
         android:theme="@android:style/Theme.Material.NoActionBar">
         <activity
             android:name=".MainActivity"
