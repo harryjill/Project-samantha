@@ -7,8 +7,6 @@ on:
 
 env:
   BLACKBOX_REPO: https://github.com/ALEX5402/NewBlackbox.git
-  # Empty = latest main. After the first run, copy the commit printed in the
-  # "Fetch engine" step (or engine-commit.txt in the artifact) and paste it here to pin.
   BLACKBOX_REF: ""
 
 jobs:
@@ -21,14 +19,13 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
       - name: Fetch engine
         run: |
           git clone "$BLACKBOX_REPO" blackbox
           if [ -n "$BLACKBOX_REF" ]; then git -C blackbox checkout "$BLACKBOX_REF"; fi
           echo "Engine commit: $(git -C blackbox rev-parse HEAD)" | tee engine-commit.txt
-          echo "--- where the engine classes live (for import fixes) ---"
           grep -rl "class BlackBoxCore" blackbox/Bcore/src || true
           grep -rl "class ClientConfiguration" blackbox/Bcore/src || true
 
